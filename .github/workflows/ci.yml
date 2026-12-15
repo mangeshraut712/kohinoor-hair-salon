@@ -43,7 +43,8 @@ jobs:
   browser:
     name: ${{ matrix.engine }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Linux native dependency downloads alone can exceed 15 minutes on a cold runner.
+    timeout-minutes: 30
     permissions:
       contents: read
     strategy:
