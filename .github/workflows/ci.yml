@@ -55,7 +55,7 @@ jobs:
             engine: chromium
           - os: ubuntu-latest
             engine: firefox
-          - os: macos-latest
+          - os: macos-26-intel
             engine: webkit
     steps:
       - uses: actions/checkout@v5
