@@ -21,6 +21,10 @@
 
 [![Kohinoor homepage showing the salon introduction, directions and opening hours beside a haircut photograph](docs/homepage.webp)](https://kohinoor-hair-salon.pages.dev/)
 
+Check the menu and directions first. For owner changes, confirm the service details before updating content and running release checks.
+
+[Content guide](docs/CONTENT.md) · [Owner handover](docs/OWNER-HANDOVER.md) · [Release checks](docs/RELEASE.md) · [All guides](docs/README.md)
+
 ## Visit Kohinoor
 
 Kohinoor is a men’s salon at Shivaji Chowk in Pimple Nilakh. The website makes the essentials easy to find on a phone: what the salon offers, when it’s open, where to go, and how to ask the shop about availability or prices.
