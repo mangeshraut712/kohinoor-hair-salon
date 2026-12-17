@@ -6,13 +6,13 @@ import { ContactActions } from './ContactActions';
 export function HeroShopSign() {
   const { heroPhotoUrl, hours, address } = SALON_INFO;
   return (
-    <section id="top" aria-labelledby="hero-title" className="cover">
+    <section id="top" aria-labelledby="hero-title" className="cover on-oxblood">
       <div className="editorial-frame cover-grid">
         <div className="cover-copy">
-          <p className="eyebrow ruled-label">Men’s grooming · Pune</p>
+          <p className="eyebrow ruled-label">Shivaji Chowk  /  Pune</p>
           <h1 id="hero-title" className="cover-title">The Kohinoor <em>AC Salon</em></h1>
           <p lang="mr" className="cover-marathi">{SALON_INFO.marathiName}</p>
-          <p className="cover-intro">Haircuts, beard grooming and skin care at Shivaji Chowk, near Bhavani Sweet Home.</p>
+          <p className="cover-intro">Men’s haircuts, beard trims and skin care near Bhavani Sweet Home.</p>
           <ContactActions className="cover-actions" />
           <aside aria-label="Salon opening hours" className="cover-hours">
             <Clock3 size={18} aria-hidden="true" />

@@ -191,3 +191,18 @@ a, button, input, select, textarea, summary {
   .service-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .reels-layout { grid-template-columns: 1fr auto; }
 }
+
+/* The shop sign and printed price list */
+.cover.on-oxblood {background:#281819;color:#fff7e8;border-bottom:7px solid #f2dfbe;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='7'%3E%3Cpath fill='%23f2dfbe' d='M0 0h56v7H0z'/%3E%3Cpath fill='%239a4139' d='M5 0h14l-5 7H0z'/%3E%3Cpath fill='%23273844' d='M33 0h14l-5 7H28z'/%3E%3C/svg%3E") 0 0 7 repeat;}
+.cover .cover-title,.section-title,.reels-title {font-family:Georgia,serif;font-weight:400;line-height:1.02;letter-spacing:-.045em;text-wrap:balance;}
+.cover .cover-title {color:#fff7e8;font-size:clamp(3rem,6.4vw,7rem);}
+.cover .cover-title em,.cover .cover-marathi,.cover .ruled-label,.cover .cover-hours svg {color:#f1bd89;}
+.cover .cover-intro,.cover .cover-hours span {color:#e4d6cd;}
+.cover .cover-hours {border-color:#755b50;}
+.cover .cover-figure {padding:9px 9px 0;background:#f1dfbf;color:#301b17;box-shadow:10px 10px 0 #170e0e;}
+.cover .cover-image {border-radius:48% 48% 0 0 / 32% 32% 0 0;background:#281819;}
+.cover figcaption {padding-inline:4px;}
+.section-space {padding-block:clamp(3.5rem,7vw,7rem);}
+.service-grid > * {border-top:2px solid var(--oxblood);padding-top:1rem;font-variant-numeric:tabular-nums;}
+.service-grid li {border-bottom:1px dotted var(--rule);}
+@media(max-width:640px){.cover-grid{gap:2rem}.cover .cover-title{font-size:clamp(2.65rem,12vw,4rem)}.cover .cover-figure{margin-right:9px}}
