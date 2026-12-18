@@ -92,3 +92,5 @@ Stop the local release preview before starting the browser suite, which starts i
 - [Business facts](docs/CONTENT.md): approved details and what stays unpublished.
 - [Maintainer handbook](docs/MAINTAINERS.md): testing, hosting, and rollback.
 - [Release plan](docs/RELEASE.md): checks to complete before publishing.
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
