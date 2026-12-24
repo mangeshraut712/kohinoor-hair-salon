@@ -43,8 +43,12 @@ test('serve-export keeps requests inside out-cloudflare', async (t) => {
   writeFileSync(join(root, 'index.html'), '<h1>export home</h1>');
   writeFileSync(join(root, '404.html'), '<h1>export not found</h1>');
   const server = spawn(process.execPath, [resolve('scripts/serve-export.mjs')], { cwd, stdio: 'ignore' });
-  t.after(() => {
-    server.kill();
+  t.after(async () => {
+    if (server.exitCode === null && server.signalCode === null) {
+      const exited = new Promise((done) => server.once('exit', done));
+      server.kill();
+      await exited;
+    }
     rmSync(cwd, { recursive: true, force: true });
   });
   await waitForServer();
