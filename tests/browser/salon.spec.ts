@@ -150,6 +150,12 @@ test('an open mobile menu hands keyboard focus to desktop navigation and stays c
   await home.focus();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(home).toBeFocused();
+
+  await menu.locator('summary').focus();
+  await menu.locator('summary').blur();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(desktop).toBeVisible();
+  await expect(page.locator('body')).toBeFocused();
 });
 
 test('a link focused before hydration survives the switch to desktop', async ({ page }) => {
@@ -168,7 +174,10 @@ test('a link focused before hydration survives the switch to desktop', async ({ 
   } finally {
     release();
   }
-  await expect(page.getByText(/^(Open|Closed) now · Pune time$/)).toBeVisible();
+  await expect(menu).toHaveAttribute('data-navigation-ready', 'true');
+  // Exercise the order where CSS hides the menu before the breakpoint notification.
+  await menu.evaluate(element => { element.style.display = 'none'; });
+  await expect(page.locator('body')).toBeFocused();
   await page.setViewportSize({ width: 1024, height: 768 });
   const desktop = page.getByRole('navigation', { name: 'Primary', exact: true });
   await expect(desktop.getByRole('link', { name: 'Location' })).toBeFocused();

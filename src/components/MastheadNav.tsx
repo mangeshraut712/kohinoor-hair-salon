@@ -42,9 +42,13 @@ export function MastheadNav() {
         lastLink = null;
       }
     };
-    const onBlur = () => {
-      const hidden = desktop.matches ? details : nav;
-      if (!hidden.contains(focused)) focused = null;
+    const onBlur = (event: FocusEvent) => {
+      // CSS may already have hidden the active link while the media query still reports the old layout.
+      if (event.relatedTarget || !focused || (!details.contains(focused) && !nav.contains(focused))) {
+        focused = null;
+        return;
+      }
+      if (focused.getClientRects().length) focused = null;
     };
     const onLayoutChange = () => {
       if (desktop.matches) {
@@ -64,7 +68,9 @@ export function MastheadNav() {
     desktop.addEventListener('change', onLayoutChange);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
+    details.dataset.navigationReady = 'true';
     return () => {
+      delete details.dataset.navigationReady;
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('focusout', onBlur);
       desktop.removeEventListener('change', onLayoutChange);
