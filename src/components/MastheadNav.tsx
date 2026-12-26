@@ -33,7 +33,7 @@ export function MastheadNav() {
     if (!details || !nav) return;
     let lastLink: HTMLAnchorElement | null = null;
     // Some engines blur a hidden link before firing the media query event.
-    let focused = document.activeElement;
+    let focused: Element | null = null;
     const onFocus = () => {
       focused = document.activeElement;
       if (focused instanceof HTMLAnchorElement && (nav.contains(focused) || details.contains(focused))) {
@@ -58,6 +58,7 @@ export function MastheadNav() {
         details.querySelector('summary')?.focus({ preventScroll: true });
       }
     };
+    onFocus(); // A visitor may have focused the server-rendered menu before hydration.
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onBlur);
     desktop.addEventListener('change', onLayoutChange);

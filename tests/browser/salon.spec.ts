@@ -151,3 +151,25 @@ test('an open mobile menu hands keyboard focus to desktop navigation and stays c
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(home).toBeFocused();
 });
+
+test('a link focused before hydration survives the switch to desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/_next/static/**/*.js*', async route => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  const menu = page.locator('header details');
+  try {
+    await menu.locator('summary').press('Enter');
+    await menu.getByRole('link', { name: 'Location' }).focus();
+  } finally {
+    release();
+  }
+  await expect(page.getByText(/^(Open|Closed) now · Pune time$/)).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const desktop = page.getByRole('navigation', { name: 'Primary', exact: true });
+  await expect(desktop.getByRole('link', { name: 'Location' })).toBeFocused();
+});
