@@ -142,4 +142,12 @@ test('an open mobile menu hands keyboard focus to desktop navigation and stays c
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(menu.locator('summary')).toBeVisible();
   await expect(location).toBeHidden();
+  await expect(menu.locator('summary')).toBeFocused();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(desktop.getByRole('link', { name: 'Location' })).toBeFocused();
+
+  const home = page.locator('header a[href="#top"]');
+  await home.focus();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(home).toBeFocused();
 });

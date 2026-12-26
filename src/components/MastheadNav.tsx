@@ -14,7 +14,6 @@ const LINKS = [
 export function MastheadNav() {
   const menu = useRef<HTMLDetailsElement>(null);
   const desktopNav = useRef<HTMLElement>(null);
-  const focusedLink = useRef(0);
   const closeMenu = () => menu.current?.removeAttribute('open');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -29,18 +28,44 @@ export function MastheadNav() {
       if (menu.current && !menu.current.contains(e.target as Node)) closeMenu();
     };
     const desktop = window.matchMedia('(min-width: 48rem)');
-    const onLayoutChange = () => {
-      const details = menu.current;
-      if (!desktop.matches || !details?.open) return;
-      // Hiding the disclosure can move focus to the body before this event.
-      const restore = details.contains(document.activeElement) || document.activeElement === document.body;
-      details.open = false;
-      if (restore) desktopNav.current?.querySelectorAll('a')[focusedLink.current]?.focus({ preventScroll: true });
+    const details = menu.current;
+    const nav = desktopNav.current;
+    if (!details || !nav) return;
+    let lastLink: HTMLAnchorElement | null = null;
+    // Some engines blur a hidden link before firing the media query event.
+    let focused = document.activeElement;
+    const onFocus = () => {
+      focused = document.activeElement;
+      if (focused instanceof HTMLAnchorElement && (nav.contains(focused) || details.contains(focused))) {
+        lastLink = focused;
+      } else if (focused !== details.querySelector('summary')) {
+        lastLink = null;
+      }
     };
+    const onBlur = () => {
+      const hidden = desktop.matches ? details : nav;
+      if (!hidden.contains(focused)) focused = null;
+    };
+    const onLayoutChange = () => {
+      if (desktop.matches) {
+        const restore = details.contains(focused);
+        details.open = false;
+        if (!restore) return;
+        const links = Array.from(nav.querySelectorAll('a'));
+        const target = links.find(link => link.href === lastLink?.href) ?? links[0];
+        target?.focus({ preventScroll: true });
+      } else if (nav.contains(focused)) {
+        details.querySelector('summary')?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('focusout', onBlur);
     desktop.addEventListener('change', onLayoutChange);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
     return () => {
+      document.removeEventListener('focusin', onFocus);
+      document.removeEventListener('focusout', onBlur);
       desktop.removeEventListener('change', onLayoutChange);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointer);
@@ -71,15 +96,15 @@ export function MastheadNav() {
         <details ref={menu} onBlur={(event) => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
         }} className="relative shrink-0 md:hidden">
-          <summary onFocus={() => { focusedLink.current = 0; }} className="cursor-pointer list-none border border-cream px-3 py-2 text-sm font-semibold">
+          <summary className="cursor-pointer list-none border border-cream px-3 py-2 text-sm font-semibold">
             Menu
           </summary>
           <nav
             aria-label="Primary mobile"
             className="absolute right-0 mt-2 flex max-h-[calc(100dvh-8.5rem)] w-48 flex-col overflow-y-auto border border-oxblood-line bg-oxblood p-2"
           >
-            {LINKS.map((l, index) => (
-              <a key={l.href} href={l.href} onFocus={() => { focusedLink.current = index; }} onClick={() => { closeMenu(); const id = l.href.slice(1); requestAnimationFrame(() => { const target = document.getElementById(id); target?.scrollIntoView({ block: 'start' }); target?.focus({ preventScroll: true }); }); }} className="flex min-h-11 items-center px-3 py-2 text-sm font-semibold hover:bg-oxblood-dark">
+            {LINKS.map((l) => (
+              <a key={l.href} href={l.href} onClick={() => { closeMenu(); const id = l.href.slice(1); requestAnimationFrame(() => { const target = document.getElementById(id); target?.scrollIntoView({ block: 'start' }); target?.focus({ preventScroll: true }); }); }} className="flex min-h-11 items-center px-3 py-2 text-sm font-semibold hover:bg-oxblood-dark">
                 {l.label}
               </a>
             ))}
