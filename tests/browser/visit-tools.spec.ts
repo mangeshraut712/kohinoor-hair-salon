@@ -49,6 +49,30 @@ test('cancelling a retry clears the previous directions sharing error', async ({
   await expect(share).toBeEnabled();
 });
 
+test('a share rejection from another window is silent only for cancellation', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const frame = document.createElement('iframe');
+    frame.hidden = true;
+    document.body.append(frame);
+    const other = frame.contentWindow as Window & typeof globalThis;
+    const denied = new other.DOMException('Share unavailable', 'NotAllowedError');
+    const cancelled = new other.DOMException('Cancelled', 'AbortError');
+    frame.remove();
+    let attempts = 0;
+    Object.defineProperty(navigator, 'share', { value: async () => {
+      throw attempts++ === 0 ? denied : cancelled;
+    } });
+  });
+  const share = page.getByRole('button', { name: 'Share the shop location' });
+  const status = page.locator('#location').getByRole('status');
+  await share.click();
+  await expect(status).toContainText('Open Google Maps');
+  await share.click();
+  await expect(share).toBeEnabled();
+  await expect(status).toBeEmpty();
+});
+
 test('a pending clipboard write cannot be overtaken by another share attempt', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', { value: undefined });

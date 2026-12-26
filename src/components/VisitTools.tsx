@@ -47,7 +47,9 @@ export function ShareDirections() {
         setMessage('Google Maps link copied.');
       }
     } catch (error) {
-      if (!(error instanceof Error && error.name === 'AbortError')) {
+      // DOM exceptions from another window do not share our Error prototype.
+      const cancelled = typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+      if (!cancelled) {
         setMessage('Open Google Maps directions above and use its Share option.');
       }
     } finally {
