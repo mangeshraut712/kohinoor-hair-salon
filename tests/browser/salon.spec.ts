@@ -183,6 +183,22 @@ test('a link focused before hydration survives the switch to desktop', async ({ 
   await expect(desktop.getByRole('link', { name: 'Location' })).toBeFocused();
 });
 
+test('Escape returns focus to the menu button before a desktop resize', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('header details');
+  await expect(menu).toHaveAttribute('data-navigation-ready', 'true');
+  const summary = menu.locator('summary');
+  await summary.press('Enter');
+  await menu.getByRole('link', { name: 'Location' }).press('Escape');
+  await expect(menu).not.toHaveAttribute('open');
+  await expect(summary).toBeFocused();
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const desktop = page.getByRole('navigation', { name: 'Primary', exact: true });
+  await expect(desktop.getByRole('link', { name: 'Location' })).toBeFocused();
+});
+
 test('dismissing the mobile menu does not give the hidden link focus on a later resize', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

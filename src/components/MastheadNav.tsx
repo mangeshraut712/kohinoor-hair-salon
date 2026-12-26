@@ -43,7 +43,8 @@ export function MastheadNav() {
       }
     };
     const onBlur = (event: FocusEvent) => {
-      // CSS may already have hidden the active link while the media query still reports the old layout.
+      // A new focus target or a blur while still visible ends the handoff.
+      // Keep a hidden nav control only when CSS hid it before the breakpoint event.
       if (event.relatedTarget || !focused || (!details.contains(focused) && !nav.contains(focused))) {
         focused = null;
         return;
