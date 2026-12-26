@@ -64,6 +64,13 @@ export function MastheadNav() {
         details.querySelector('summary')?.focus({ preventScroll: true });
       }
     };
+    const onHistoryChange = () => {
+      if (!details.open) return;
+      const restoreFocus = details.contains(document.activeElement);
+      details.open = false;
+      if (restoreFocus) details.querySelector('summary')?.focus({ preventScroll: true });
+    };
+    window.addEventListener('popstate', onHistoryChange);
     onFocus(); // A visitor may have focused the server-rendered menu before hydration.
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onBlur);
@@ -73,6 +80,7 @@ export function MastheadNav() {
     details.dataset.navigationReady = 'true';
     return () => {
       delete details.dataset.navigationReady;
+      window.removeEventListener('popstate', onHistoryChange);
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('focusout', onBlur);
       desktop.removeEventListener('change', onLayoutChange);
