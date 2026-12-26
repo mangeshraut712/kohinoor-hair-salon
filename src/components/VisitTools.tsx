@@ -32,25 +32,33 @@ export function ShopHoursStatus() {
 
 export function ShareDirections() {
   const [message, setMessage] = useState('');
+  const [sharing, setSharing] = useState(false);
+
   async function share() {
+    if (sharing) return;
+    setSharing(true);
+    setMessage('');
     const url = SALON_INFO.links.googleDirections;
     try {
       if (navigator.share) {
         await navigator.share({ title: SALON_INFO.name, url });
-        setMessage('');
       } else {
         await navigator.clipboard.writeText(url);
         setMessage('Google Maps link copied.');
       }
     } catch (error) {
-      if (!(error instanceof Error && error.name === 'AbortError')) {
+      // DOM exceptions from another window do not share our Error prototype.
+      const cancelled = typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+      if (!cancelled) {
         setMessage('Open Google Maps directions above and use its Share option.');
       }
+    } finally {
+      setSharing(false);
     }
   }
   return (
     <div className="mt-3">
-      <button type="button" className="inline-flex min-h-11 items-center gap-2 font-semibold text-oxblood underline underline-offset-4" onClick={share}>
+      <button type="button" className="inline-flex min-h-11 items-center gap-2 font-semibold text-oxblood underline underline-offset-4" aria-disabled={sharing} onClick={share}>
         <Share2 size={16} aria-hidden="true" /> Share the shop location
       </button>
       <p role="status" className="text-sm text-muted">{message}</p>
