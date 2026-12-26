@@ -29,3 +29,47 @@ test('sharing sends the verified shop pin to the device share sheet', async ({ p
   await page.getByRole('button', { name: 'Share the shop location' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-shared-pin', 'https://maps.app.goo.gl/141XQMZtooLVQQN29?g_st=ic');
 });
+
+test('cancelling a retry clears the previous directions sharing error', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    let attempts = 0;
+    Object.defineProperty(navigator, 'share', { value: async () => {
+      attempts += 1;
+      throw new DOMException('Share unavailable', attempts === 1 ? 'NotAllowedError' : 'AbortError');
+    } });
+  });
+  await page.goto('/');
+  const share = page.getByRole('button', { name: 'Share the shop location' });
+  const status = page.locator('#location').getByRole('status');
+  await share.click();
+  await expect(status).toContainText('Open Google Maps');
+  await share.click();
+  await expect(status).toBeEmpty();
+  await expect(share).toBeEnabled();
+});
+
+test('a pending clipboard write cannot be overtaken by another share attempt', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    let copies = 0;
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: () => new Promise<void>(resolve => {
+        copies += 1;
+        document.documentElement.dataset.copies = String(copies);
+        window.addEventListener('finish-copy', () => resolve(), { once: true });
+      }),
+    } });
+  });
+  await page.goto('/');
+  const share = page.getByRole('button', { name: 'Share the shop location' });
+  await share.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-copies', '1');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-copies', '1');
+  await expect(share).toBeDisabled();
+  await expect(share).toBeFocused();
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-copy')));
+  await expect(page.locator('#location').getByRole('status')).toHaveText('Google Maps link copied.');
+  await expect(share).toBeEnabled();
+});
