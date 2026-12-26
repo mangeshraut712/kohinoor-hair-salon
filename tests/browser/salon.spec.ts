@@ -251,14 +251,22 @@ test('opening a mobile link in another tab preserves the original reading positi
   await expect(menu).not.toHaveAttribute('open');
 });
 
-test('macOS Control+Enter navigates in this tab and closes the mobile menu', async ({ page, context }) => {
+test('macOS Control+Enter preserves native mobile link behavior', async ({ page, context, browserName }) => {
   test.skip(process.platform !== 'darwin', 'Control+Enter opens a new tab on Windows and Linux.');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const menu = page.locator('header details');
   await expect(menu).toHaveAttribute('data-navigation-ready', 'true');
   await menu.locator('summary').press('Enter');
-  await menu.getByRole('link', { name: 'Location' }).press('Control+Enter');
+  const location = menu.getByRole('link', { name: 'Location' });
+  await location.press('Control+Enter');
+  if (browserName === 'firefox') {
+    // Firefox keeps focus on the link until an unmodified Enter activates it.
+    await expect(page).toHaveURL('/');
+    await expect(menu).toHaveAttribute('open');
+    await expect(location).toBeFocused();
+    await location.press('Enter');
+  }
   await expect(page).toHaveURL(/\/#location$/);
   await expect(page.locator('#location')).toBeFocused();
   await expect(menu).not.toHaveAttribute('open');
