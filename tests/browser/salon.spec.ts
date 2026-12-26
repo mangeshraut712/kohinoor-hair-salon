@@ -123,3 +123,23 @@ test('default icon paths serve the shop badge, not the missing-page HTML', async
   expect(touch.headers()['content-type']).toMatch(/image\/png/);
   expect(Buffer.from(await touch.body()).subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
 });
+
+test('an open mobile menu hands keyboard focus to desktop navigation and stays closed on return', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('header details');
+  await menu.locator('summary').press('Enter');
+  const location = menu.getByRole('link', { name: 'Location' });
+  await location.focus();
+  await page.setViewportSize({ width: 667, height: 375 });
+  await expect(location).toBeFocused();
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const desktop = page.getByRole('navigation', { name: 'Primary', exact: true });
+  await expect(desktop.getByRole('link', { name: 'Location' })).toBeFocused();
+  await expect(menu).not.toHaveAttribute('open');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(menu.locator('summary')).toBeVisible();
+  await expect(location).toBeHidden();
+});

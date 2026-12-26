@@ -13,6 +13,8 @@ const LINKS = [
 
 export function MastheadNav() {
   const menu = useRef<HTMLDetailsElement>(null);
+  const desktopNav = useRef<HTMLElement>(null);
+  const focusedLink = useRef(0);
   const closeMenu = () => menu.current?.removeAttribute('open');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -26,9 +28,20 @@ export function MastheadNav() {
     const onPointer = (e: Event) => {
       if (menu.current && !menu.current.contains(e.target as Node)) closeMenu();
     };
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    const onLayoutChange = () => {
+      const details = menu.current;
+      if (!desktop.matches || !details?.open) return;
+      // Hiding the disclosure can move focus to the body before this event.
+      const restore = details.contains(document.activeElement) || document.activeElement === document.body;
+      details.open = false;
+      if (restore) desktopNav.current?.querySelectorAll('a')[focusedLink.current]?.focus({ preventScroll: true });
+    };
+    desktop.addEventListener('change', onLayoutChange);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
     return () => {
+      desktop.removeEventListener('change', onLayoutChange);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointer);
     };
@@ -40,7 +53,7 @@ export function MastheadNav() {
           <Image src="/brand/kohinoor-emblem.webp" alt="" width={40} height={40} className="size-10 shrink-0 rounded-full" preload />
           <span>{SALON_INFO.name}</span>
         </a>
-        <nav aria-label="Primary" className="hidden items-center gap-3 text-sm lg:gap-5 font-semibold md:flex">
+        <nav ref={desktopNav} aria-label="Primary" className="hidden items-center gap-3 text-sm lg:gap-5 font-semibold md:flex">
           {LINKS.map((l) => (
             <a key={l.href} href={l.href} className="underline-offset-4 hover:underline">
               {l.label}
@@ -58,15 +71,15 @@ export function MastheadNav() {
         <details ref={menu} onBlur={(event) => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
         }} className="relative shrink-0 md:hidden">
-          <summary className="cursor-pointer list-none border border-cream px-3 py-2 text-sm font-semibold">
+          <summary onFocus={() => { focusedLink.current = 0; }} className="cursor-pointer list-none border border-cream px-3 py-2 text-sm font-semibold">
             Menu
           </summary>
           <nav
             aria-label="Primary mobile"
             className="absolute right-0 mt-2 flex max-h-[calc(100dvh-8.5rem)] w-48 flex-col overflow-y-auto border border-oxblood-line bg-oxblood p-2"
           >
-            {LINKS.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => { closeMenu(); const id = l.href.slice(1); requestAnimationFrame(() => { const target = document.getElementById(id); target?.scrollIntoView({ block: 'start' }); target?.focus({ preventScroll: true }); }); }} className="flex min-h-11 items-center px-3 py-2 text-sm font-semibold hover:bg-oxblood-dark">
+            {LINKS.map((l, index) => (
+              <a key={l.href} href={l.href} onFocus={() => { focusedLink.current = index; }} onClick={() => { closeMenu(); const id = l.href.slice(1); requestAnimationFrame(() => { const target = document.getElementById(id); target?.scrollIntoView({ block: 'start' }); target?.focus({ preventScroll: true }); }); }} className="flex min-h-11 items-center px-3 py-2 text-sm font-semibold hover:bg-oxblood-dark">
                 {l.label}
               </a>
             ))}
