@@ -182,3 +182,29 @@ test('a link focused before hydration survives the switch to desktop', async ({ 
   const desktop = page.getByRole('navigation', { name: 'Primary', exact: true });
   await expect(desktop.getByRole('link', { name: 'Location' })).toBeFocused();
 });
+
+test('dismissing the mobile menu does not give the hidden link focus on a later resize', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('header details');
+  await expect(menu).toHaveAttribute('data-navigation-ready', 'true');
+  await menu.locator('summary').press('Enter');
+  const location = menu.getByRole('link', { name: 'Location' });
+  await location.focus();
+  await expect(location).toBeFocused();
+  // Dismiss the panel and hide the mobile layout before the resize event.
+  await menu.evaluate(details => {
+    details.removeAttribute('open');
+    details.style.display = 'none';
+  });
+  await expect(menu).not.toHaveAttribute('open');
+  await expect(page.locator('body')).toBeFocused();
+  await page.evaluate(() => {
+    matchMedia('(min-width: 48rem)').addEventListener('change', () => {
+      document.body.dataset.resized = 'true';
+    }, { once: true });
+  });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.locator('body')).toHaveAttribute('data-resized', 'true');
+  await expect(page.locator('body')).toBeFocused();
+});

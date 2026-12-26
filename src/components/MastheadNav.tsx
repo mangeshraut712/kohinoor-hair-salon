@@ -52,7 +52,8 @@ export function MastheadNav() {
     };
     const onLayoutChange = () => {
       if (desktop.matches) {
-        const restore = details.contains(focused);
+        // A closed panel's links are no longer active, even if CSS hid them during dismissal.
+        const restore = details.open ? details.contains(focused) : focused === details.querySelector('summary');
         details.open = false;
         if (!restore) return;
         const links = Array.from(nav.querySelectorAll('a'));
