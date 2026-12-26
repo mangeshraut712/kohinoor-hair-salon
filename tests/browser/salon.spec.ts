@@ -224,3 +224,28 @@ test('dismissing the mobile menu does not give the hidden link focus on a later 
   await expect(page.locator('body')).toHaveAttribute('data-resized', 'true');
   await expect(page.locator('body')).toBeFocused();
 });
+
+test('opening a mobile link in another tab preserves the original reading position', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('header details');
+  await expect(menu).toHaveAttribute('data-navigation-ready', 'true');
+  await menu.locator('summary').press('Enter');
+  const location = menu.getByRole('link', { name: 'Location' });
+  await location.focus();
+  const before = await page.evaluate(() => window.scrollY);
+  const [other] = await Promise.all([
+    context.waitForEvent('page'),
+    location.press('ControlOrMeta+Enter'),
+  ]);
+  await expect(other).toHaveURL(/\/#location$/);
+  await other.close();
+  await expect(page).toHaveURL('/');
+  await expect(location).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+
+  await location.press('Enter');
+  await expect(page).toHaveURL(/\/#location$/);
+  await expect(page.locator('#location')).toBeFocused();
+  await expect(menu).not.toHaveAttribute('open');
+});
