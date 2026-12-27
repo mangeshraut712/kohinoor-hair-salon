@@ -206,3 +206,6 @@ a, button, input, select, textarea, summary {
 .service-grid > * {border-top:2px solid var(--oxblood);padding-top:1rem;font-variant-numeric:tabular-nums;}
 .service-grid li {border-bottom:1px dotted var(--rule);}
 @media(max-width:640px){.cover-grid{gap:2rem}.cover .cover-title{font-size:clamp(2.65rem,12vw,4rem)}.cover .cover-figure{margin-right:9px}}
+
+/* Long labels and headings must fit their columns at enlarged text sizes. */
+main { overflow-wrap: anywhere; }

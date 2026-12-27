@@ -81,13 +81,13 @@ export function MastheadNav() {
     };
   }, []);
   return (
-    <header className="sticky top-0 z-30 border-b border-oxblood-line bg-oxblood text-cream on-oxblood">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5 font-display text-sm font-bold uppercase leading-tight tracking-wide sm:text-base md:text-lg">
+    <header className="sticky top-0 z-30 has-[details[open]]:z-50 border-b border-oxblood-line bg-oxblood text-cream on-oxblood">
+      <div className="@container mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <a href="#top" className="flex min-w-0 md:min-w-min items-center gap-2.5 font-display text-sm font-bold uppercase leading-tight tracking-wide sm:text-base md:text-lg">
           <Image src="/brand/kohinoor-emblem.webp" alt="" width={40} height={40} className="size-10 shrink-0 rounded-full" preload />
-          <span>{SALON_INFO.name}</span>
+          <span className="sr-only @min-[16rem]:not-sr-only md:min-w-[4em] wrap-anywhere">{SALON_INFO.name}</span>
         </a>
-        <nav ref={desktopNav} aria-label="Primary" className="hidden items-center gap-3 text-sm lg:gap-5 font-semibold md:flex">
+        <nav ref={desktopNav} aria-label="Primary" className="hidden min-w-0 flex-wrap justify-end items-center gap-3 text-sm lg:gap-5 font-semibold md:flex">
           {LINKS.map((l) => (
             <a key={l.href} href={l.href} className="underline-offset-4 hover:underline">
               {l.label}
@@ -108,9 +108,10 @@ export function MastheadNav() {
           <summary className="cursor-pointer list-none border border-cream px-3 py-2 text-sm font-semibold">
             Menu
           </summary>
+          {/* Keep one 2.75rem link, padding and borders visible even above the dock. */}
           <nav
             aria-label="Primary mobile"
-            className="absolute right-0 mt-2 flex max-h-[calc(100dvh-8.5rem)] w-48 flex-col overflow-y-auto border border-oxblood-line bg-oxblood p-2"
+            className="absolute right-0 mt-2 flex min-h-[calc(3.75rem+2px)] max-h-[calc(100dvh-8.5rem)] w-48 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto border border-oxblood-line bg-oxblood p-2"
           >
             {LINKS.map((l) => (
               <a
