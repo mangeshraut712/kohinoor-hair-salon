@@ -39,8 +39,10 @@ export function ShareDirections() {
     setSharing(true);
     setMessage('');
     const url = SALON_INFO.links.googleDirections;
+    let sharingNatively = false;
     try {
       if (navigator.share) {
+        sharingNatively = true;
         await navigator.share({ title: SALON_INFO.name, url });
       } else {
         await navigator.clipboard.writeText(url);
@@ -48,7 +50,8 @@ export function ShareDirections() {
       }
     } catch (error) {
       // DOM exceptions from another window do not share our Error prototype.
-      const cancelled = typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+      const cancelled = sharingNatively &&
+        typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
       if (!cancelled) {
         setMessage('Open Google Maps directions above and use its Share option.');
       }

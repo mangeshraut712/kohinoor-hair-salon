@@ -97,3 +97,26 @@ test('a pending clipboard write cannot be overtaken by another share attempt', a
   await expect(page.locator('#location').getByRole('status')).toHaveText('Google Maps link copied.');
   await expect(share).toBeEnabled();
 });
+
+test('an aborted clipboard write offers directions and lets the reader retry', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    let attempts = 0;
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async (url: string) => {
+        if (++attempts === 1) throw new DOMException('Copy interrupted', 'AbortError');
+        document.documentElement.dataset.copiedPin = url;
+      },
+    } });
+  });
+  await page.goto('/');
+  const share = page.getByRole('button', { name: 'Share the shop location' });
+  const status = page.locator('#location').getByRole('status');
+  await share.press('Enter');
+  await expect(status).toContainText('Open Google Maps');
+  await expect(share).toBeFocused();
+  await share.press('Enter');
+  await expect(status).toHaveText('Google Maps link copied.');
+  await expect(page.locator('html')).toHaveAttribute('data-copied-pin', 'https://maps.app.goo.gl/141XQMZtooLVQQN29?g_st=ic');
+});
