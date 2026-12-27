@@ -50,9 +50,11 @@ export function ShareDirections() {
       }
     } catch (error) {
       // DOM exceptions from another window do not share our Error prototype.
-      const cancelled = sharingNatively &&
+      // Native AbortError can mean dismissal or a platform interruption.
+      // Keep both quiet, but offer directions help for interrupted clipboard writes.
+      const nativeAbort = sharingNatively &&
         typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
-      if (!cancelled) {
+      if (!nativeAbort) {
         setMessage('Open Google Maps directions above and use its Share option.');
       }
     } finally {

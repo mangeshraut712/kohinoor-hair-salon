@@ -116,6 +116,7 @@ test('an aborted clipboard write offers directions and lets the reader retry', a
   await share.press('Enter');
   await expect(status).toContainText('Open Google Maps');
   await expect(share).toBeFocused();
+  await expect(share).toBeEnabled();
   await share.press('Enter');
   await expect(status).toHaveText('Google Maps link copied.');
   await expect(page.locator('html')).toHaveAttribute('data-copied-pin', 'https://maps.app.goo.gl/141XQMZtooLVQQN29?g_st=ic');
