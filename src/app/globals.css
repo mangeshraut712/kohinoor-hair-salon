@@ -106,6 +106,8 @@ a, button, input, select, textarea, summary {
   color: var(--oxblood);
   border-color: var(--bg-cream);
 }
+/* The inset ring sits on the cream button, not the surrounding dark panel. */
+.on-oxblood .btn-solid:focus-visible { outline-color: currentColor; }
 .on-oxblood .btn-solid:hover { background: var(--bg-parchment); }
 .on-oxblood .btn-line {
   color: var(--bg-cream);
